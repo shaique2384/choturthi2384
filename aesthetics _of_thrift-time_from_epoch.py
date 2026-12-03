@@ -4,7 +4,7 @@ import random
 from music21 import chord, clef, duration, environment, key, metadata, meter, note, pitch, stream
 
 us = environment.UserSettings()
-p = "/home/shaique2384/App Image/MuseScore-Studio-4.7.7.261109195-x86_64.AppImage"
+p = "<paste path to your *.XML readers here. Keep the quote symbols as is>"
 us["musicxmlPath"] = p
 us["musescoreDirectPNGPath"] = p
 print("musicxmlPath:", us["musicxmlPath"])
