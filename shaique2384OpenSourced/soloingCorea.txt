@@ -1,0 +1,1 @@
+Algorithmic composition study in Python (music21) named in tribute to Chick Corea. Pairs a constrained random-walk melody with non-repeating rests against C2–C4 harmonic voicings, cyclic inversion voice-leading, and four-bar minor-third (m3) modulations, rendered via MuseScore (1.soloingCorea.py).
