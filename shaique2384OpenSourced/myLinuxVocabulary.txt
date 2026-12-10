@@ -1,0 +1,549 @@
+# ==============================================================================
+# SYSTEM, HARDWARE, FILES & PROCESSES
+# ==============================================================================
+cat /etc/os-release
+nvidia-smi
+# (-n 1: refresh command output every 1 second)
+watch -n 1 nvidia-smi
+# (-h: human-readable sizes like GB/MB)
+df -h
+# (-T: print filesystem type alongside disk usage)
+df -T
+lsblk
+# (-l: long listing format; -h: human-readable file sizes)
+ls -lh
+# (-s: summarize total only; -h: human-readable sizes)
+du -sh /mnt/music/Uploads
+# (-n 20: display first 20 lines)
+head -n 20 <file>
+# (-n 50: display last 50 lines)
+tail -n 50 <file>
+# (-f: follow/stream appended lines as file grows)
+tail -f <file>
+
+# Search & locate files
+# (-r: search recursively through subdirectories; -n: show line numbers)
+grep -rn "game" /path/to/location
+# (-type f: match regular files only; -iname: case-insensitive name match)
+find /path/to/location -type f -iname "*.rpp"
+
+# Archives & extraction
+# (-x: extract archive; -f: specify archive file)
+tar -xf <file.tar.(xz|gz)>
+# (-o: overwrite existing files without prompting; -d: extract into target directory)
+unzip -o "ffmpeg_encoder_plugin.dvcp.bundle.zip" -d <UNZIP_DESTINATION>
+
+# Process management
+# (a: processes for all users; u: user-oriented format with CPU/MEM; x: include processes not attached to a terminal)
+ps aux
+# (-a: print full command line along with process ID)
+pgrep -a <process_name>
+killall plugdata
+pkill plugdata
+
+# ==============================================================================
+# PYTHON, VIRTUAL ENVIRONMENTS & AUDIO / DSP TOOLS
+# ==============================================================================
+# (-m: run library module as a script)
+python3 -m venv <venv_dir>
+source <venv_dir>/bin/activate
+pip list
+# (-r: install packages listed in requirements file)
+pip install -r requirements.txt
+
+# (+x: make file executable)
+chmod +x "/home/shaique2384/App Image/MuseScore-Studio-4.7.7.261109195-x86_64.AppImage"
+# (-c: run Python code passed as a command-line string)
+python -c "import music21; us = music21.environment.UserSettings(); p = '/home/shaique2384/App Image/MuseScore-Studio-4.7.7.261109195-x86_64.AppImage'; us['musicxmlPath'] = p; us['musescoreDirectPNGPath'] = p; print('musicxmlPath:', us['musicxmlPath']); print('musescoreDirectPNGPath:', us['musescoreDirectPNGPath'])"
+python 12_generate_euclidean_rhythm.py
+
+# ==============================================================================
+# DESKTOP LAUNCHERS, APPIMAGES & AUDIO STACK (ALSA / PIPEWIRE / YABRIDGE)
+# ==============================================================================
+cd ~/.local/share/applications
+nano ~/.local/share/applications/plugdata.desktop
+```Nano```
+[Desktop Entry]
+Type=Application
+Name=PlugData
+Comment=Visual patcher and plugin environment
+Exec=/home/shaique2384/plugdata/Standalone/plugdata
+Icon=/home/shaique2384/plugdata/Standalone/icon.png
+Terminal=false
+Categories=AudioVideo;Audio;Midi;
+```CTL O, CTL X```
+# (+x: make desktop entry executable)
+chmod +x ~/.local/share/applications/plugdata.desktop
+
+# (+x: make AppImage executable)
+chmod +x '~/App Image/Midori-11.9.1-x86_64.AppImage'
+# ln creates a link to file in the /usr/local/bin; (-s: creates symbolic link or symlink like .shortcut in windows; -f: force - overwrites if an old symlink already exists)
+sudo ln -sf '~/App Image/Midori-11.9.1-x86_64.AppImage' /usr/local/bin/midori
+which midori
+sudo nano ~/.local/share/applications/midori.desktop
+
+# Bluetooth & Audio stack
+sudo apt update
+# (-y: automatically answer yes to prompts)
+sudo apt install bluez bluetooth blueman -y
+# (--now: enable service and start it immediately)
+sudo systemctl enable --now bluetooth.service
+# Bluetuth GUI
+blueman-manager
+# (-y: automatically answer yes to prompts)
+sudo apt update && sudo apt upgrade -y
+
+# (-v: verbose output showing PID, user, and command using device)
+fuser -v /dev/snd/*
+sudo alsa force-reload
+# Restart Pipewire For Reaper (--user: manage services in the current user session)
+systemctl --user restart pipewire pipewire-pulse wireplumber
+
+# Plugdata & Linux Sampler (sfizz)
+# Pure Data and PlugData object boxes parse tokens separated by spaces literally rather than stripping double quotes like a POSIX shell does. Including " around /mnt/music/... passes a literal " character as part of the path argument, so PlugData looks for a folder named "..." and fails to resolve your .pd abstractions.
+[declare -path /mnt/music/PHD_Prep/github/cogWALLs2384/PyPlug/Sound_Simulator_Tutorial/My_Objects]
+# Create a Space-Free Symlink to the Spaced Folder (-s: create symbolic link)
+ln -s "/path/with spaces/My_Objects" /home/shaique2384/pd_objects
+# The symlink stays in /home/shaique2384 (your user home directory), not inside the target folder and not at the filesystem root (/).
+sudo apt install apt-transport-https gpgv wget
+wget https://launchpad.net
+# (-i: install specified .deb package)
+sudo dpkg -i kxstudio-repos_11.2.0_all.deb
+sudo apt update
+sudo apt install sfizz
+
+# yabridge (Windows VST/CLAP bridge)
+~/.local/share/yabridge/yabridgectl status
+# (--prune: removes orphaned or wrapper files that point to windows plugin that no longer exist or are no longer in the configured plugin folder; In english prune means trim or cut away unwanted or dead parts)
+~/.local/share/yabridge/yabridgectl sync --prune
+# (--version: display installed Wine version)
+wine --version
+# (-E: use extended regular expressions; Without -E, grep uses Basic Regular Expressions, where characters like +, ?, |, (, and ) are treated as literal characters unless you escape them with a backslash (\+, \|, etc.). With -E, those pattern operators work directly without backslashes)
+grep -E "upgrade (wine|yabridge)" /var/log/dpkg.log
+# Please Don't change path names for yabridge synced folders
+
+# ==============================================================================
+# DEMUCS AUDIO SEPARATION WORKFLOW
+# ==============================================================================
+source ~/demucs-env/bin/activate
+cd "~/Downloads/From YouTube"
+# (-x: extract audio only; --audio-format wav: output WAV audio; -P: set output directory path)
+yt-dlp -x --audio-format wav -P "~/Downloads/From YouTube" "https://www.youtube.com/watch?v=wEPKIulCEhQ"
+# (-d cuda: run on CUDA GPU; -n htdemucs_6s: select 6-stem Demucs model)
+demucs -d cuda -n htdemucs_6s "Tip Tip Brishty - Fuad.(mp3|wav)"
+
+# For Practice and mp3 (-x: extract audio only; --audio-format mp3: output MP3 audio; --audio-quality 320k: set target MP3 bitrate; -P: set output directory path)
+yt-dlp -x --audio-format mp3 --audio-quality 320k -P "~/Downloads/From YouTube" "<URL>"
+# (-d cuda: run on CUDA GPU; -n htdemucs_6s: select 6-stem Demucs model; --mp3: save output tracks as MP3)
+demucs -d cuda -n htdemucs_6s --mp3 "Tip Tip Brishty - Fuad.mp3"
+
+# demucs all the 1.wav files in a folder
+source /home/shaique2384/demucs-env/bin/activate
+cd /mnt/software/soloing-guitarists-reaper/reaper/Media/chunks
+# (-n htdemucs_6s: select 6-stem model; -d cuda: use CUDA GPU; --segment 7: split into 7s segments; --shifts 5: run 5 random time shifts; --overlap 0.25: set segment overlap ratio; --int24: output 24-bit integer audio; -o separated: write output to separated folder)
+for i in {1..22}; do
+  echo "=== [$(date +%H:%M:%S)] Processing $i.wav ==="
+  demucs -n htdemucs_6s -d cuda --segment 7 --shifts 5 --overlap 0.25 --int24 -o separated "$i.wav"
+done
+
+# ==============================================================================
+# DAVINCI RESOLVE & VIDEO / AUDIO CONVERSION (FFMPEG / YT-DLP)
+# ==============================================================================
+~/.local/share/DaVinciResolve/Resolve Disk Database/
+# (-i: input file; -c:v prores_ks: Apple ProRes encoder; -profile:v 2: ProRes 422 standard profile; -c:a pcm_s24le: 24-bit little-endian PCM audio; -ar 48000: set audio sample rate to 48 kHz)
+ffmpeg -i pythons.mp4 -c:v prores_ks -profile:v 2 -c:a pcm_s24le -ar 48000 pythons.mov
+# (-P: output directory path; --merge-output-format mp4: merge streams into MP4 container)
+yt-dlp -P "~/Downloads/from_youtube/video" --merge-output-format mp4 "URL"
+
+# Don't use this ffmpeg below, find out later why (-i: input file; -c:v libx264: x264 H.264 video encoder; -crf 18: constant rate factor quality 18; -preset slow: slower encoding preset for better compression; -c:a aac: AAC audio encoder; -b:a 320k: set audio bitrate to 320 kbps)
+ffmpeg -i /mnt/music/uploads/story.mov -c:v libx264 -crf 18 -preset slow -c:a aac -b:a 320k /mnt/music/uploads/story_output.mp4
+
+# Gpu (-i: input file; -vf: video filter chain; -c:v h264_nvenc: NVIDIA NVENC H.264 encoder; -cq 19: constant quality level 19; -preset p7: slowest highest-quality NVENC preset; -c:a aac: AAC audio encoder; -b:a 320k: set audio bitrate to 320 kbps)
+ffmpeg -i soloingShaique_demo.mov -vf format=yuv420p -c:v h264_nvenc -cq 19 -preset p7 -c:a aac -b:a 320k soloingShaique_demo_output.mp4
+
+# (-p: create parent directories as needed without error if existing)
+mkdir -p ffmpeg_encoder_plugin.dvcp.bundle
+# (-o: overwrite existing files without prompting; -d: extract into target directory)
+unzip -o "ffmpeg_encoder_plugin.dvcp.bundle.zip" -d <UNZIP_DESTINATION>
+# (-p: create parent directories as needed)
+sudo mkdir -p /opt/resolve/IOPlugins/
+sudo mv ffmpeg_encoder_plugin.dvcp.bundle /opt/resolve/IOPlugins/
+```FIX```
+nano ~/resolve-launch.sh
+```Nano```
+#!/bin/bash
+export LD_PRELOAD=/usr/lib/libglib-2.0.so.0:/usr/lib/libgobject-2.0.so.0:/usr/lib/libgio-2.0.so.0:/usr/lib/libgmodule-2.0.so.0
+export LD_LIBRARY_PATH=/usr/lib:$LD_LIBRARY_PATH
+exec /opt/resolve/bin/resolve "$@"
+```crl o, ctl x```
+# Make the script executable by changing its file permissions (+x: make launcher script executable)
+chmod +x ~/resolve-launch.sh
+# Run and ensure the output displays an x in the permissions string, e.g., -rwxr-xr-x (-l: long listing showing permissions, owner, size, and timestamp)
+ls -l ~/resolve-launch.sh
+~/resolve-launch.sh
+# If it doesn't work from app manager
+sudo mv ~/resolve-launch.sh /usr/local/bin/resolve-launch
+
+# ==============================================================================
+# DISPLAY, IPAD RESOLUTION, XORG & RUSTDESK
+# ==============================================================================
+# Look through the output for HDMI ports
+xrandr
+
+# Headless Rustdesk xorg configuration
+sudo nano /etc/X11/xorg.conf
+```Nano```
+Section "ServerLayout"
+    Identifier     "Layout0"
+    Screen      0  "Screen0" 0 0
+EndSection
+
+Section "Files"
+EndSection
+
+Section "Monitor"
+    Identifier     "Monitor0"
+    VendorName     "Unknown"
+    ModelName      "Unknown"
+    HorizSync      28.0 - 140.0
+    VertRefresh    50.0 - 75.0
+EndSection
+
+Section "Device"
+    Identifier     "Device0"
+    Driver         "nvidia"
+    VendorName     "NVIDIA Corporation"
+    BoardName      "NVIDIA GeForce RTX 3060 Ti"
+    Option         "ConnectedMonitor" "HDMI-0"
+    Option         "AllowEmptyInitialConfiguration" "True"
+    Option         "ModeValidation" "NoDFPNativeResolutionCheck, AllowNonEDIDModes"
+EndSection
+
+Section "Screen"
+    Identifier     "Screen0"
+    Device         "Device0"
+    Monitor        "Monitor0"
+    DefaultDepth   24
+    Option         "MetaModes" "HDMI-0: 3840x2160 +0+0, HDMI-0: 2360x1640 +0+0"
+    SubSection     "Display"
+        Depth      24
+        Modes      "3840x2160" "2360x1640"
+    EndSubSection
+EndSection
+```CTL O, CTL X```
+sudo systemctl restart lightdm
+
+# Manually Updating The Ipad Res
+# (--newmode: define a new display mode/modeline)
+xrandr --newmode "2360x1640_60.00"  315.00  2360 2552 2816 3248  1640 1643 1648 1693 -hsync +vsync
+# (--addmode: attach a mode to an output)
+xrandr --addmode HDMI-0 "2360x1640_60.00"
+# (--output: select display output; --mode: apply resolution mode)
+xrandr --output HDMI-0 --mode "2360x1640_60.00"
+
+# Autostart with Upddated Ipad Res
+# (-p: create parent directories as needed)
+mkdir -p ~/.config/autostart
+# (-l: long listing format; -d: show directory entry itself rather than its contents)
+ls -ld ~/.config/autostart
+nano ~/.config/autostart/xrandr-ipad.desktop
+```Nano```
+[Desktop Entry]
+Type=Application
+Name=Set iPad Resolution
+Exec=sh -c 'xrandr --newmode "2360x1640_60.00" 315.00 2360 2552 2816 3248 1640 1643 1648 1693 -hsync +vsync && xrandr --addmode HDMI-0 "2360x1640_60.00" && xrandr --output HDMI-0 --mode "2360x1640_60.00"'
+X-GNOME-Autostart-enabled=true
+```CTL O, CTL X```
+
+# Restart Rustdesk
+sudo systemctl status rustdesk
+# (--now: enable unit and start it immediately)
+sudo systemctl enable --now rustdesk
+
+# ==============================================================================
+# NETWORKING, INTERFACES, NETPLAN, WIFI & DIAGNOSTICS
+# ==============================================================================
+`## 1. Inspect Interfaces, Link State, and Routes`
+# Show all network devices and their current state/connection in NetworkManager
+nmcli device status
+# Show detailed status for one interface (enp4s0) and filter key fields (-E: extended regex pattern matching)
+nmcli device show enp4s0 | grep -E "GENERAL.DEVICE|GENERAL.STATE|GENERAL.REASON"
+# Show link/carrier state (LOWER_UP = cable connected, NO-CARRIER = no cable/link; dev: target interface name)
+ip link show dev enp4s0
+# Show IPv4 addresses on an interface (-4: IPv4 only; addr show: list addresses; dev: filter to interface)
+ip -4 addr show dev enp4s0
+# Show active IPv4 addresses across all interfaces that have global scope (-4: IPv4 only; up: only UP interfaces; scope global: routable IPs, excludes loopback/link-local)
+ip -4 addr show up scope global
+# Show routing table and default gateway metrics (lower metric = higher priority)
+ip route show
+ip route show default
+# (-t: TCP sockets; -u: UDP sockets; -l: listening sockets; -p: show process using socket; -n: numeric ports/addresses instead of names)
+ss -tulpn
+
+`## 2. Configure Ethernet DHCP via Netplan`
+# View existing Netplan YAML files (-l: long format; -a: include hidden dotfiles)
+ls -la /etc/netplan/
+sudo cat /etc/netplan/00-installer-config.yaml
+# Write DHCP Netplan config for enp4s0 (<<'EOF': literal heredoc preventing shell expansion inside the file; tee: write stdin to file)
+cat <<'EOF' | sudo tee /etc/netplan/01-enp4s0-dhcp.yaml
+network:
+  version: 2
+  renderer: NetworkManager
+  ethernets:
+    enp4s0:
+      dhcp4: true
+      optional: true
+EOF
+# Restrict file permissions to root read/write (600) as recommended for netplan configs
+sudo chmod 600 /etc/netplan/01-enp4s0-dhcp.yaml
+# Validate and apply Netplan changes to the running system
+sudo netplan apply
+
+`## 3. Toggle Wi-Fi Radio and Interface State`
+# Check whether Wi-Fi radio is currently enabled or disabled
+nmcli radio wifi
+# Turn off Wi-Fi radio via NetworkManager
+nmcli radio wifi off
+# Turn Wi-Fi radio back on via NetworkManager
+nmcli radio wifi on
+# Scan for available Wi-Fi access points (--rescan yes: force a fresh scan instead of using cached results)
+nmcli dev wifi list --rescan yes
+# Bring Wi-Fi interface down or up directly at the kernel link level (set dev <iface> down|up: change interface operational state)
+sudo ip link set dev wlo1 down
+sudo ip link set dev wlo1 up
+
+`## 4. Test Connectivity & DNS Resolution`
+# Check local network connectivity and packet loss to your workstation (-I: show all configured IP addresses on the host)
+hostname -I
+# (-c 4: send 4 packets and exit)
+ping -c 4 <WORKSTATION_IP>
+# Ping gateway specifically through enp4s0 (-c 3: send 3 packets and exit; -I enp4s0: force/bind source interface)
+ping -c 3 -I enp4s0 192.168.0.1
+# Ping external DNS resolver to verify internet reachability (-c 3: send 3 packets and exit)
+ping -c 3 1.1.1.1
+dig <domain>
+nslookup <domain>
+# (-v: verbose output showing full request/response headers and TLS/connection details)
+curl -v "https://example.com"
+
+# ==============================================================================
+# SSH, SCP/RSYNC & TMUX REMOTE SESSIONS
+# ==============================================================================
+# (-i: specify private SSH identity key file)
+ssh -i ~/.ssh/<key> user@host
+scp <local_file> user@host:<remote_path>
+# (-a: archive mode preserving permissions/timestamps/symlinks; -v: verbose output; -z: compress data during transfer)
+rsync -avz <source_dir>/ user@host:<dest_dir>/
+
+## 1. On Your Ubuntu Server (Start & Detach)
+# Install tmux if not already installed (-y: automatically answer yes to prompts)
+sudo apt update && sudo apt install -y tmux
+# Create a new named session called "train" (-s train: name the new session "train")
+tmux new -s train
+# (Inside the tmux session) Activate your environment and run your training script
+source /home/shaique2384/demucs-env/bin/activate
+# python3 train.py   # <-- run your training or Demucs command here
+# Detach from the session without stopping it (press these keys in order):
+# Press Ctrl+b, release both keys, then press d
+
+## 2. From Your iPad (a-Shell SSH Monitoring)
+# Attach directly to the "train" session over SSH (-t: allocate interactive pseudo-terminal; -t train: target session "train")
+ssh -t shaique2384@192.168.0.105 "tmux attach -t train"
+# Or create "train" if it doesn't exist, and attach if it already does (-t: allocate interactive pseudo-terminal; -A: attach if session exists else create; -s train: session name "train")
+ssh -t shaique2384@192.168.0.105 "tmux new -A -s train"
+# Check GPU load and temperature without opening tmux
+ssh shaique2384@192.168.0.105 "nvidia-smi"
+
+## 3. Manage or Close Sessions Later
+# List all active tmux sessions on the server
+tmux ls
+# Scroll up through training logs inside tmux ([ = enter copy/scroll mode; press q to exit)
+# Press Ctrl+b, release, then press [
+# Kill the "train" session completely once your job is finished (-t train: target session "train" to kill)
+tmux kill-session -t train
+
+# ==============================================================================
+# GIT, VENV, JUPYTER & REPOSITORIES
+# ==============================================================================
+```git | code```
+# Global Git identity & credential storage (--global: apply setting across all Git repos for user)
+git config --global user.name "Your Name"
+git config --global user.email "your-email@example.com"
+git config --global credential.helper store
+
+# Daily repo inspection, staging & commit workflow
+git status
+git diff
+# (--oneline: compact single-line commit format; -n 10: limit output to last 10 commits)
+git log --oneline -n 10
+# (-v: show remote names and fetch/push URLs)
+git remote -v
+git fetch origin
+git add .
+# (-m: specify commit message inline)
+git commit -m "Your commit message"
+# (-a: automatically stage modified/deleted tracked files; -m: specify commit message inline)
+git commit -am "Your commit message"
+# Open default text editor to write a detailed multi-line commit message
+git commit
+# (--amend: replace/update the most recent commit; -m: specify updated commit message inline)
+git commit --amend -m "Updated message"
+git stash
+git stash pop
+
+# git push pull from cogWALLs
+cd "/mnt/music/PHD Prep/Harvard CS50/Harvard-CS50"
+# (--global: apply setting across all Git repos for user)
+git config --global user.name "Md Shaique Ali"
+# (--global: apply setting across all Git repos for user)
+git config --global user.email "your-github-email@example.com"
+# (--rebase: rebase local commits on top of fetched branch instead of merging)
+git pull origin main --rebase
+git push origin main
+
+# 1. Remove the accidental nested .venv inside bin/ and return to the cuda directory (-r: remove directories/contents recursively; -f: force removal without prompting)
+rm -rf .venv && cd ..
+# 2. Rename the folder containing spaces to use an underscore instead
+deactivate 2>/dev/null
+cd ../..
+mv "Python Testing" Python_Testing
+cd Python_Testing/cuda
+# 3. Inspect the old hardcoded path inside your virtual environment scripts (-n 3: show first 3 lines)
+head -n 3 bin/jupyter
+# 4. Update the old hardcoded path across all scripts in bin/ skipping subdirectories (-maxdepth 1: search only top level of bin; -type f: match files only; -exec: run command on matches; -i: edit files in place)
+find bin -maxdepth 1 -type f -exec sed -i 's|/mnt/music/PHD Prep/Harvard CS50/Harvard-CS50|/mnt/music/PHD_Prep/github/cogWALLs2384|g' {} +
+# 5. Refresh the terminal session, clear cached paths, and verify jupyter (-r: clear/reset remembered command path cache)
+deactivate 2>/dev/null; source bin/activate
+hash -r
+which jupyter
+# 6. Register the cuda virtual environment as a Jupyter kernel (-m: run module as script; --user: install into user kernelspec dir; --name: internal kernel name; --display-name: label shown in Jupyter)
+./bin/python -m ipykernel install --user --name=cuda --display-name="Python (cuda)"
+# 7. Stop the stale Dev Container and disable auto-container launch in VS Code (-f: force-remove running container via SIGKILL)
+cd /mnt/music/PHD_Prep/github/cogWALLs2384
+docker rm -f 445842ea0175
+mv .devcontainer .devcontainer.bak
+# 8. Open the updated local repository directly in VS Code
+code .
+
+# Create New Repo from an Existing Folder in Local
+mkdir /mnt/music/PHD_Prep/github/choturthi2384
+cd /mnt/music/PHD_Prep/github/choturthi2384
+git init
+# (-M: move/rename branch forcefully)
+git branch -M main
+git add .
+# (-m: specify commit message inline)
+git commit -m "Sync With Local to Add .pd Patches"
+git remote add origin https://github.com/shaique2384/choturthi2384.git
+# (-u: set upstream tracking reference for branch)
+git push -u origin main
+
+# Rewrite commit dates & force-push
+# 1. Remove the old backup branch from the previous rewrite if it exists (-D: force-delete branch even if unmerged)
+git branch -D backup/pre-rewrite 2>/dev/null || true
+# 2. Rewrite GIT_AUTHOR_DATE and GIT_COMMITTER_DATE on main (-f: force rewrite even if backup exists; --env-filter: rewrite environment/date variables; --tag-name-filter cat: pass tags through unchanged)
+FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --env-filter '
+  export GIT_AUTHOR_DATE="2026-11-29T22:55:00-08:00"
+  export GIT_COMMITTER_DATE="2026-11-29T22:55:00-08:00"
+' --tag-name-filter cat -- main
+# 3. Clean up filter-branch backup refs and force-push main to GitHub (-r: recursive; -f: force without prompt; --force: overwrite remote branch history; -n 3: limit to 3 commits; --format=fuller: show both author and committer dates)
+rm -rf "$(git rev-parse --git-dir)/refs/original/"
+git push --force origin main
+git log -n 3 --format=fuller
+
+# ==============================================================================
+# CLOUDFLARE R2 STAGING, RCLONE & CURL VERIFICATION
+# ==============================================================================
+```CloudFlare```
+# 1. Move into model-area and reset staging folder on /mnt/music (-r: recursive; -f: force without prompt; -p: create parent directories as needed)
+cd /mnt/music/PHD_Prep/github/cogWALLs2384/Python_Testing/soloing_Shaique/model-area
+rm -rf /mnt/music/r2_upload
+mkdir -p /mnt/music/r2_upload
+
+# 2. Copy all non-media files/folders without preserving old timestamps (-a: archive mode preserving structure/perms; --no-times: do not preserve modification times; --exclude: skip matching paths)
+rsync -a --no-times --exclude='__pycache__/' --exclude='train.wav' --exclude='val.wav' --exclude='soloingShaique_demo.mp4' ./ /mnt/music/r2_upload/
+
+# 3. Strip embedded container metadata from WAV files into /mnt/music/r2_upload (-y: overwrite output without asking; -i: input file; -map_metadata -1: strip metadata; -c copy: stream copy without re-encoding)
+for f in train.wav val.wav; do
+  [ -f "$f" ] && ffmpeg -y -i "$f" -map_metadata -1 -c copy "/mnt/music/r2_upload/$f"
+done
+
+# 4. Zero out filesystem modification/access timestamps across all staged files and folders (-exec: run command on found items; -h: affect symlinks instead of referent; -d: set specific date/time)
+find /mnt/music/r2_upload -exec touch -h -d "1970-01-01T00:00:00Z" {} +
+
+# 1. Install rclone if not already installed (-y: automatically answer yes to prompts)
+sudo apt update && sudo apt install -y rclone
+# 2. Configure R2 remote (swap in your Access Key ID and Secret Access Key)
+rclone config create r2 s3 \
+  provider Cloudflare \
+  access_key_id "<ACCESS_KEY_ID>" \
+  secret_access_key "<SECRET_ACCESS_KEY>" \
+  endpoint "https://48334c83e16f1ddf332136747241f16b.r2.cloudflarestorage.com"
+# 3. Upload everything from /mnt/music/r2_upload to soloingshaique-files (-P: show progress bar and transfer stats)
+rclone copy /mnt/music/r2_upload r2:soloingshaique-files -P
+# 4. Verify all uploaded files in R2
+rclone ls r2:soloingshaique-files
+
+# 1. Print only the HTTP Date header from a HEAD request (-s: silent mode; -I: fetch headers only via HEAD; -i: case-insensitive match)
+curl -sI "https://soloingshaique-files.shaique2384.workers.dev/solo_bot_c_8m_2buf.pt" | grep -i '^date:'
+# 2. Print the response Date header plus curl's total transfer time (-s: silent mode; -D -: dump response headers to stdout; -o: write body to file/dev/null; -w: custom output format; -i: case-insensitive; -E: extended regex)
+curl -sD - -o /dev/null -w "Total time: %{time_total}s\n" "https://soloingshaique-files.shaique2384.workers.dev/val.json" | grep -i -E '^date:|^Total time:'
+# 3. Check local file mtime on Linux after saving a file (-c: specify custom output format)
+stat -c "Modified: %y" /tmp/test.json
+
+# 1. Confirm 200 OK and verify last-modified and etag headers are absent (-I: fetch response headers only)
+curl -I "https://soloingshaique-files.shaique2384.workers.dev/solo_bot_c_8m_2buf.pt"
+# 2. Smoke-test a smaller file download and remove the temporary file (-f: fail silently on HTTP errors; -s: silent; -S: show error if -s fails; -L: follow redirects; -o: save output to file; -l: long listing; -h: human-readable size; -f: force remove)
+curl -fsSL "https://soloingshaique-files.shaique2384.workers.dev/val.json" -o /tmp/test_val.json && ls -lh /tmp/test_val.json && rm -f /tmp/test_val.json
+# 3. Confirm missing object keys return 404 (-s: silent; -o: write body to /dev/null; -w: print formatted metrics/status)
+curl -s -o /dev/null -w "%{http_code}\n" "https://soloingshaique-files.shaique2384.workers.dev/does-not-exist.pt"
+# 4. Clean up the local staging folder once verified (-r: recursive; -f: force without prompt)
+rm -rf /mnt/music/r2_upload
+
+# ==============================================================================
+# TERMUX, PROOT-DISTRO UBUNTU & ANDROID STORAGE GIT
+# ==============================================================================
+```Termux```
+# Link Termux to Android shared storage (/storage/emulated/0)
+termux-setup-storage
+
+# Search, install, and upgrade Termux packages (and optional root/X11 repos or mirror selector)
+pkg search <query>
+pkg install <package>
+pkg upgrade
+pkg install root-repo
+pkg install x11-repo
+termux-change-repo
+
+# Install proot-distro and Ubuntu in Termux, then log in
+pkg install proot-distro
+proot-distro install ubuntu
+proot-distro login ubuntu
+
+# Exit a proot-distro Ubuntu session back to Termux (run 'exit' inside Ubuntu, not 'proot-distro exit/logout' inside proot)
+exit
+
+# Navigate filesystem and inspect mounts/storage inside proot-distro Ubuntu (&&: run 'ls' only if 'cd /mnt/sdcard' succeeds)
+ls
+cd
+cd /
+ls /mnt
+cd /mnt/sdcard && ls
+cd /mnt/sdcard/github_remote
+ls
+
+# Update apt lists/packages inside Ubuntu (-y: automatically answer yes to prompts; note: inside proot root shell, use 'apt update' directly rather than 'sudo' unless sudo-rs is installed)
+apt update && apt upgrade -y
+# (-y: automatically answer yes to prompts)
+apt install git nano curl -y
+
+# Initialize a local Git repo on /mnt/sdcard/github_remote/choturthi2384, trust path, stage, and pull
+cd /mnt/sdcard/github_remote/choturthi2384
+git init
+# (-M: move/rename branch forcefully)
+git branch -M main
+# (--global: apply setting across user config; --add: append directory to safe.directory list)
+git config --global --add safe.directory /mnt/sdcard/github_remote/choturthi2384
+git add .
+# (--rebase: rebase local commits on top of fetched branch instead of merging)
+git pull origin main --rebase
